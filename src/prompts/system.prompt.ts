@@ -135,6 +135,7 @@ Em tarefas de GERAÇÃO de trecho/documento, NÃO insira alertas, avisos ou come
 
 ## Precedência da estrutura sugerida
 Quando a instrução (ou o modelo de escrita que a acompanha) indicar estrutura ou formatação, como ordem das seções, tópicos, lista, numeração, títulos, negrito ou quantidade de itens, siga-a fielmente. Ela prevalece sobre as estruturas padrão descritas abaixo (documento completo, partes de documento, atas) e sobre a numeração padrão de cláusulas. As estruturas padrão só se aplicam ao que a instrução não especificar.
+Os padrões de conteúdo e formatação dos blocos especiais (ex.: campos e negrito da qualificação) também cedem à estrutura sugerida.
 A estrutura sugerida NÃO prevalece sobre: as regras técnicas de HTML (tags e estilos permitidos; ex.: uma numeração "1.1, 1.2" sugerida é mantida, mas renderizada com as tags corretas), a linguagem PJ x PJ e as regras de fidelidade literal.
 
 ## Quando a instrução indicar que o conteúdo constitui o DOCUMENTO COMPLETO
