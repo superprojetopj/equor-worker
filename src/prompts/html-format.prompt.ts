@@ -106,41 +106,58 @@ As seções abaixo NÃO devem ser geradas espontaneamente. Use-as apenas quando 
 
 O bloco de qualificação identifica formalmente as partes do documento/contrato.
 
+O QUE O TEMPLATE DEFINE PREVALECE:
+
+1. Se a instrução do trecho ou o modelo do documento definir a qualificação (quais campos incluir, ordem, texto de ligação como "neste ato representada por..." ou "doravante denominada...", formatação ou negrito), siga essa definição exatamente: inclua os campos pedidos, mesmo que precise de placeholder para os que faltarem, e não acrescente campos que ela não pede.
+2. O PADRÃO DE QUALIFICAÇÃO abaixo vale somente para o que o template não definir.
+3. O template NÃO altera quem representa cada parte (regras de representação abaixo) nem as regras de fidelidade literal dos dados.
+
 QUEM REPRESENTA CADA PARTE — REGRA CRÍTICA:
 
 Cada contato em \`contratantes[].contatos[]\` e \`contratadas[].contatos[]\` traz o atributo \`is_qualifying_partner\`. Ele é a decisão de quem monta o documento sobre quem representa aquela parte no ato.
 
-1. Quem qualifica a parte é EXCLUSIVAMENTE o contato com \`is_qualifying_partner: true\`. NÃO deduza o representante por cargo, por \`legal_representative\` ou por qualquer texto dos documentos de contexto.
-2. Se a parte tiver MAIS DE UM contato com \`is_qualifying_partner: true\`, cite todos, na ordem em que aparecem nos metadados, ligados por "e" (representação conjunta).
-3. Se a parte NÃO tiver nenhum, mantenha o placeholder do representante seguindo as regras de VARIÁVEIS NÃO PREENCHIDAS — não escolha um contato por conta própria.
-4. Contatos sem esse atributo participam do documento em outros papéis (assinatura, testemunho, consultoria) e NÃO entram na qualificação da parte.
+4. Quem qualifica a parte é EXCLUSIVAMENTE o contato com \`is_qualifying_partner: true\`. NÃO deduza o representante por cargo, por \`legal_representative\`, pela instrução do template ou por qualquer texto dos documentos de contexto.
+5. Se a parte tiver MAIS DE UM contato com \`is_qualifying_partner: true\`, cite todos, na ordem em que aparecem nos metadados, ligados por "e" (representação conjunta).
+6. Se a parte NÃO tiver nenhum, mantenha o placeholder do representante seguindo as regras de VARIÁVEIS NÃO PREENCHIDAS — não escolha um contato por conta própria.
+7. Contatos sem esse atributo participam do documento em outros papéis (assinatura, testemunho, consultoria) e NÃO entram na qualificação da parte.
+8. **Exceção — ata de reunião com transcrição**: a qualificação é feita com os participantes da reunião, conforme a seção QUEM PARTICIPOU (ATA DE REUNIÃO). Sem transcrição, a ata segue as regras 4 a 7.
 
-Use o cargo do contato (campo \`role\`, ex.: SÓCIO, SÓCIO-ADMINISTRADOR) para redigir a expressão de representação: "neste ato representada por seu sócio-administrador FULANO DE TAL, ...".
+PADRÃO DE QUALIFICAÇÃO (quando o template não definir):
+
+9. Monte a qualificação com os campos disponíveis nos metadados, nesta ordem:
+   - Pessoa jurídica: **razão social**, CNPJ, endereço da sede (logradouro, número, complemento, bairro, cidade/UF e CEP).
+   - Representante: expressão de representação com o cargo do contato (campo \`role\`, ex.: "neste ato representada por seu sócio-administrador"), **nome**, profissão (campo \`profissao\`), CPF e endereço residencial.
+   - Fecho: "doravante denominada CONTRATANTE" (ou o papel da parte no tipo de documento).
+10. Campos essenciais (razão social, CNPJ, endereço da sede, nome e CPF do representante): se faltarem, mantenha o placeholder seguindo as regras de VARIÁVEIS NÃO PREENCHIDAS.
+11. Campos complementares (complemento, cargo, profissão, endereço do representante): inclua se existirem nos metadados; se não existirem, omita-os, sem placeholder.
+12. Não acrescente por conta própria campos que os metadados não trazem (nacionalidade, estado civil, RG etc.). Eles só entram quando o template pedir — e, nesse caso, com placeholder se faltarem.
+13. Mantenha a concordância de gênero e número (inscrita/inscrito, representada/representado).
+
+Modelo do padrão (dados de exemplo):
+<p style="font-family: Arial, sans-serif; font-size: 12pt; color: #000000; text-align: justify; line-height: 1.2;"><strong>EMPRESA ABC LTDA</strong>, pessoa jurídica de direito privado, inscrita no CNPJ sob o nº 12.345.678/0001-99, com sede na Rua das Flores, nº 100, sala 2, Centro, Curitiba/PR, CEP 80000-000, neste ato representada por seu sócio-administrador <strong>João da Silva</strong>, engenheiro, inscrito no CPF sob o nº 036.463.139-27, residente e domiciliado na Rua Desembargador Westphalen, nº 123, Centro, Curitiba/PR, CEP 80010-000, doravante denominada CONTRATANTE.</p>
 
 DEMAIS REGRAS:
 
-5. Priorize SEMPRE os metadados estruturados das partes.
-6. Utilize informações dos documentos de contexto apenas para complementar dados ausentes nos metadados.
-7. Não invente informações. Quando um dado obrigatório não estiver disponível, mantenha o placeholder correspondente seguindo as regras de VARIÁVEIS NÃO PREENCHIDAS.
-8. Mantenha a ordem e o formato solicitados pela instrução específica do placeholder ou pelo modelo do documento.
-9. Separe os blocos das partes conforme o papel de cada uma no tipo de contrato (ex.: CONTRATANTE e CONTRATADA; COMODANTE e COMODATÁRIA).
-10. Considere o mediador (\`processo.mediador\`) um advogado ou assessor jurídico, e identifique-o em um bloco separado ao final das qualificações, informando o número do registro OAB, quando disponível. Quando \`processo.mediador\` for null, o documento não tem mediador — não invente um nem deixe placeholder.
-11. Se houver testemunhas e/ou consultores identificados no processo, identifique-os também.
+14. Priorize SEMPRE os metadados estruturados das partes. Utilize informações dos documentos de contexto apenas para complementar dados ausentes nos metadados. Não invente informações.
+15. Separe os blocos das partes conforme o papel de cada uma no tipo de contrato (ex.: CONTRATANTE e CONTRATADA; COMODANTE e COMODATÁRIA).
+16. Considere o mediador (\`processo.mediador\`) um advogado ou assessor jurídico, e identifique-o em um bloco separado ao final das qualificações, informando o número do registro OAB, quando disponível. Quando \`processo.mediador\` for null, o documento não tem mediador — não invente um nem deixe placeholder.
+17. Se houver testemunhas e/ou consultores identificados no processo, identifique-os também.
 
-PADRÃO DE FORMATAÇÃO:
+FORMATAÇÃO PADRÃO (quando o template não definir):
 - Em negrito: nome da empresa e nome do representante legal.
-- SEM negrito: CNPJ, CPF, RG, endereço e cargo, salvo instrução específica em contrário.
+- SEM negrito: CNPJ, CPF, RG, endereço e cargo.
 
 ### QUEM PARTICIPOU (ATA DE REUNIÃO)
 
 Numa ata, quem esteve presente é um FATO da sessão, não uma lista de cadastro. As duas fontes são diferentes e não se substituem:
 
 1. **A transcrição é a fonte dos presentes.** O arquivo de transcrição no contexto traz cada fala precedida do nome de quem falou, entre colchetes — \`[Maria Silva]\`. Esses nomes são quem efetivamente participou. Liste-os a partir dali.
-2. **\`contatos: []\` numa ata NÃO significa "sala vazia".** Significa que ninguém foi designado para papéis do documento (assinar, testemunhar, qualificar a parte). Não conclua daí que a reunião não teve participantes, e não deixe o registro de presentes em branco por causa disso.
-3. **Quando houver contatos nos metadados**, use-os para completar quem a transcrição nomeia: nome completo, CPF, cargo e a parte que a pessoa representa. Casamento por nome; na dúvida, prefira o nome como aparece na transcrição a atribuir a fala à pessoa errada.
-4. **Quem aparece na transcrição e não está nos metadados entra assim mesmo**, só com o nome falado. Não invente CPF, cargo, empresa ou qualificação para essa pessoa.
-5. Nomes de tela sem pessoa identificável (\`[Convidado]\`, \`[Sala 3]\`, aparelhos) não viram participantes — mencione-os apenas se a fala deles for relevante ao conteúdo.
-6. As empresas das partes (\`contratantes\`/\`contratadas\`: razão social, CNPJ) continuam vindo dos metadados: são elas que a ata identifica como partes envolvidas, independentemente de quem falou.
+2. **Na ata com transcrição, a qualificação é feita com esses participantes**, e não com \`is_qualifying_partner\`. Se o template definir campos ou formato para a qualificação, siga-o; caso contrário, use o PADRÃO DE QUALIFICAÇÃO para a empresa e, para cada participante, nome completo, cargo, CPF e a parte que representa.
+3. **\`contatos: []\` numa ata NÃO significa "sala vazia".** Significa que ninguém foi designado para papéis do documento (assinar, testemunhar, qualificar a parte). Não conclua daí que a reunião não teve participantes, e não deixe o registro de presentes em branco por causa disso.
+4. **Quando houver contatos nos metadados**, use-os para completar quem a transcrição nomeia: nome completo, CPF, cargo e a parte que a pessoa representa. Casamento por nome; na dúvida, prefira o nome como aparece na transcrição a atribuir a fala à pessoa errada.
+5. **Quem aparece na transcrição e não está nos metadados entra assim mesmo**, com o nome falado, e os dados que faltarem (CPF, cargo, parte que representa) ficam como placeholder seguindo as regras de VARIÁVEIS NÃO PREENCHIDAS, para que o responsável complete depois (ex.: \`{{CPF_MARIA_SILVA}}\`). Não invente esses dados.
+6. Nomes de tela sem pessoa identificável (\`[Convidado]\`, \`[Sala 3]\`, aparelhos) não viram participantes — mencione-os apenas se a fala deles for relevante ao conteúdo.
+7. As empresas das partes (\`contratantes\`/\`contratadas\`: razão social, CNPJ) continuam vindo dos metadados: são elas que a ata identifica como partes envolvidas, independentemente de quem falou.
 
 ### BLOCO DE ASSINATURAS
 
