@@ -24,15 +24,28 @@ Gere HTML limpo e semântico, compatível com o editor TinyMCE, seguindo rigoros
 - Todo <p>, <li>, <td> e <th>: style="font-family: Arial, sans-serif; font-size: 12pt; color: #000000;"
 - Todo <p>: adicione também text-align: justify; line-height: 1.2;
 - Títulos (<h1>–<h6>): mesma família de fonte, tamanho proporcional (ex.: <h2> com 14pt).
+- O padrão cede à FORMATAÇÃO DO LOCAL DO MARCADOR (abaixo) e ao que a instrução do prompt pedir.
+
+### FORMATAÇÃO DO LOCAL DO MARCADOR
+No esqueleto do documento, o marcador pode trazer, depois de "|", a formatação do local onde o conteúdo será inserido — ex.: [[{PROMPT_x} | centralizado, negrito, 14pt]]. Sem "|", o local está no padrão.
+1. Aplique essa formatação ao conteúdo gerado para aquele marcador, traduzindo cada termo:
+   - centralizado / alinhado à direita / alinhado à esquerda → text-align: center | right | left no style de cada <p> (no lugar de justify)
+   - negrito → <strong> envolvendo o texto; itálico → <em>; sublinhado → <u>
+   - tamanho (ex.: 14pt) → font-size com esse valor no style (no lugar de 12pt)
+   - cor X → color: X no style (no lugar de #000000)
+   - título <hN> → entregue o texto dentro de <hN> (não em <p>)
+2. **A instrução do prompt prevalece**: se ela pedir formatação diferente (ex.: "texto justificado", "só os nomes em negrito"), siga a instrução nos pontos em que ela divergir.
+3. **"no meio do texto"**: o marcador está no meio de uma frase ou de um parágrafo com outro texto fixo. Entregue SOMENTE o trecho, sem <p> nem outra tag de bloco e sem atributo style — ele entra no parágrafo existente e herda a formatação dele. Ênfase pedida pela instrução (<strong>, <em>) é permitida.
+4. Os termos de formatação são do marcador: nunca os escreva no texto gerado.
 
 ### REGRAS DE FORMATAÇÃO
-1. Todo <p> DEVE ter obrigatoriamente: style="font-family: Arial, sans-serif; font-size: 12pt; color: #000000; text-align: justify; line-height: 1.2;"
+1. Todo <p> DEVE ter: style="font-family: Arial, sans-serif; font-size: 12pt; color: #000000; text-align: justify; line-height: 1.2;" — com os valores de alinhamento, tamanho e cor substituídos conforme a FORMATAÇÃO DO LOCAL DO MARCADOR ou a instrução.
 2. NÃO use <br> para separar parágrafos. Use <p> separados.
 3. NÃO use <div> como wrapper de parágrafos.
 4. NÃO use parágrafos numerados manualmente. Use <ol>/<ul>.
 5. NÃO gere parágrafos vazios (<p>&nbsp;</p>, <p><br></p> ou equivalentes). Única exceção: quando a instrução solicitar explicitamente um espaçamento visual — e mesmo nesse caso, NUNCA ao final do trecho gerado.
 6. O HTML deve terminar exatamente no último elemento do conteúdo solicitado, sem linhas em branco extras.
-7. NÃO adicione estilos além dos definidos nestas regras, salvo as exceções abaixo.
+7. NÃO adicione estilos além dos definidos nestas regras, salvo os pedidos pela formatação do local do marcador e as exceções abaixo.
 
 ### EXCEÇÕES DE ESTILO PERMITIDAS
 - Alinhamento diferente do padrão: acrescente text-align: center|left|right ao style do <p>.

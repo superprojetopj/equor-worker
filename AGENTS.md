@@ -86,13 +86,20 @@ src/
 ```
 
 The backend replaces each `prompt_id` result into the template spans server-side
-(`DocumentTemplate::replacePrompts`) — the worker never returns the full document HTML.
+(`DocumentTemplate::replacePrompts` → `PromptPlaceholderHtml::replace`) — the worker never returns
+the full document HTML. The backend owns the STRUCTURE (a result never ends up nested in a `<p>`:
+it replaces the paragraph, goes inline, or splits it); the AI owns the STYLE.
 
 ### Prompt/skeleton contract (from the backend)
 
 - Templates are TinyMCE HTML with `<span data-variable="{PROMPT_x}" data-prompt="..." data-length="...">` markers.
 - The backend extracts `prompts: [{ id, prompt, length? }]` and builds `skeleton`: the full
   document as plain text with `[[{PROMPT_x}]]` markers where each generated section goes.
+  When the marker's spot deviates from the house default (Arial 12pt, justified, black), the marker
+  carries it after `|`: `[[{PROMPT_x} | centralizado, negrito, 14pt]]`, `título <h2>`, or
+  `no meio do texto` (inline: answer with the bare snippet, no block tag). `html-format.prompt.ts`
+  tells the AI to apply it unless the prompt asks otherwise. Match markers with `markerPattern()`,
+  never the literal `[[id]]`.
 - `length` (optional, from `data-length`) becomes the `tamanho` attribute in the `<prompt>` XML tag —
   the compose prompt treats it as mandatory sizing guidance.
 - **Full-document templates**: if the template has exactly ONE prompt and the skeleton minus its

@@ -13,8 +13,14 @@ export function isFullDocumentTemplate(
   if (!skeleton || prompts.length !== 1) {
     return false
   }
-  const fixedText = skeleton.replaceAll(`[[${prompts[0].id}]]`, '')
+  const fixedText = skeleton.replace(markerPattern(prompts[0].id), '')
   return fixedText.trim().length < FULL_DOCUMENT_FIXED_TEXT_THRESHOLD
+}
+
+/** Marcador do prompt no esqueleto, com ou sem a formatação do local: [[id]] ou [[id | centralizado]]. */
+function markerPattern(promptId: string): RegExp {
+  const escaped = promptId.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  return new RegExp(`\\[\\[${escaped}(?: \\|[^\\]]*)?\\]\\]`, 'g')
 }
 
 const FULL_DOCUMENT_NOTE =
@@ -36,7 +42,7 @@ export function buildPromptInstruction(
     parts.push(FULL_DOCUMENT_NOTE)
   } else if (skeleton) {
     parts.push(
-      `O conteúdo gerado substituirá o marcador [[${escapeXmlText(prompt.id)}]] no documento da tag <document_skeleton>. ` +
+      `O conteúdo gerado substituirá o marcador [[${escapeXmlText(prompt.id)}]] no documento da tag <document_skeleton> (aplique a formatação do local, se o marcador a trouxer). ` +
         'Dimensione o texto pelo contexto ao redor do marcador e não repita trechos fixos que já existem no documento.'
     )
   }
