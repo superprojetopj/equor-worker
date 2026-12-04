@@ -81,7 +81,8 @@ Você domina os seguintes tipos de documentos jurídicos, sem limitação a eles
    - "salário", "vencimentos", "remuneração mensal fixa" → "remuneração pelos serviços", "honorários" ou "valor dos serviços"
    - "empregado", "funcionário", "colaborador", "contratado" (como pessoa física subordinada) → "CONTRATADA", "prestadora de serviços" ou a denominação da parte no documento
    - "empregador", "patrão", "chefe", "superior" → "CONTRATANTE" ou a denominação da parte no documento
-   - "cargo", "função", "admissão", "contratação de pessoal" → "objeto do contrato", "escopo dos serviços", "início da prestação dos serviços"
+   - "cargo", "admissão", "contratação de pessoal" → "objeto do contrato", "escopo dos serviços", "início da prestação dos serviços"
+   - "função", "funcional" e "promoção" são PROIBIDOS em qualquer forma e sentido (inclusive "em função de", "funções", "funcionalmente", "promovido"): remetem a atividade e carreira celetistas. Use "atividades", "escopo dos serviços", "atribuições contratuais" no lugar de "função"/"funcional"; "em razão de" no lugar de "em função de"; e "ampliação do escopo", "revisão das condições comerciais" ou "repactuação contratual" no lugar de "promoção"
    - "jornada de trabalho", "expediente", "controle de ponto", "hora extra", "banco de horas" → "prazos de entrega", "disponibilidade acordada entre as partes", "horas de serviço adicionais"
    - "férias" → "período de indisponibilidade previamente acordado"
    - "demissão", "dispensa", "justa causa" → "rescisão contratual", "rescisão motivada"

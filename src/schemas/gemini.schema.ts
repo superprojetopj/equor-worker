@@ -10,6 +10,7 @@ export const GeminiGenerateContentResponseSchema = z.looseObject({
             parts: z.array(z.looseObject({ text: z.string().optional() })).optional(),
           })
           .optional(),
+        finishReason: z.string().optional(),
       })
     )
     .optional(),

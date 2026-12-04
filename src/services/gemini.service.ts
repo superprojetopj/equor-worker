@@ -66,8 +66,14 @@ export async function callGemini(req: AIProviderRequest): Promise<AIResult> {
   }
   log.info(usage, 'Gemini generation usage')
 
-  const text = json.candidates?.[0]?.content?.parts?.[0]?.text
+  const candidate = json.candidates?.[0]
+  const text = candidate?.content?.parts?.[0]?.text
   if (!text) {
+    // Resposta vazia que o modelo encerrou por conta própria é legítima: prompt
+    // condicional cujo resultado é "nada a gerar". MAX_TOKENS, SAFETY etc. seguem como erro.
+    if (candidate?.finishReason === 'STOP') {
+      return { text: '', usage }
+    }
     throw new Error(`Gemini returned no text content: ${JSON.stringify(json)}`)
   }
 
