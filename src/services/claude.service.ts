@@ -144,7 +144,13 @@ export async function callClaude(req: AIProviderRequest): Promise<AIResult> {
 
   const textBlock = response.content.find((b) => b.type === 'text')
   if (!textBlock || textBlock.type !== 'text') {
-    throw new Error('Claude did not return text content')
+    // Resposta vazia que o modelo encerrou por conta própria é legítima: prompt
+    // condicional cujo resultado é "nada a gerar" ("caso não exista, omita").
+    // Cortada por max_tokens, recusa etc. continua sendo erro.
+    if (response.stop_reason === 'end_turn') {
+      return { text: '', usage: aiUsage }
+    }
+    throw new Error(`Claude did not return text content (stop_reason: ${response.stop_reason})`)
   }
 
   return { text: stripMarkdownFences(textBlock.text), usage: aiUsage }

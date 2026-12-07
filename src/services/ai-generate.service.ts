@@ -1,4 +1,3 @@
-import pino from 'pino'
 import type { AiGeneratePayload } from '../schemas/ai-generate.schema.js'
 import type {
   AiUsageReport,
@@ -14,6 +13,7 @@ import { getBase64ContextFiles } from './storage.service.js'
 import { callClaude } from './claude.service.js'
 import { callGemini } from './gemini.service.js'
 import { parsePromptResults } from '../lib/ai-response.js'
+import { getLogger } from '../lib/logger.js'
 import { sanitizeGeneratedHtml } from '../lib/sanitize-html.js'
 import {
   aiGenerateSystemInstruction,
@@ -27,7 +27,7 @@ import {
 } from '../prompts/ai-generate.content.js'
 import { getEnv } from '../config/env.js'
 
-const log = pino({ name: 'ai-generate' })
+const log = () => getLogger('ai-generate')
 
 function callAI(req: AIProviderRequest): Promise<AIResult> {
   return getEnv().AI_PROVIDER === 'claude' ? callClaude(req) : callGemini(req)
@@ -92,20 +92,24 @@ async function composeAllPrompts(
 export async function runAiGenerate(payload: AiGeneratePayload): Promise<void> {
   const { processDocumentId } = payload
   const usages: AIUsage[] = []
+  // Etapa atual — o log de erro diz ONDE a geração quebrou, não só a mensagem.
+  let stage = 'fetch-task-data'
 
   try {
     const { document, metadata } = await fetchProcessDocumentData(processDocumentId)
     const { prompts, context_files, skeleton } = document
 
     if (prompts.length === 0) {
+      stage = 'report-result'
       await reportAiGenerateResult(processDocumentId, 'GENERATED', [])
       return
     }
 
+    stage = 'download-context-files'
     const base64ContextFiles = await getBase64ContextFiles(context_files)
     assertFileSizes(base64ContextFiles)
 
-    log.info(
+    log().info(
       {
         processDocumentId,
         contextFiles: base64ContextFiles.map((f) => ({
@@ -117,6 +121,7 @@ export async function runAiGenerate(payload: AiGeneratePayload): Promise<void> {
       'Context files loaded'
     )
 
+    stage = 'convert-context-files'
     const fileParts = await Promise.all(base64ContextFiles.map(contextFileToPart))
 
     const results: PromptResult[] = []
@@ -124,6 +129,7 @@ export async function runAiGenerate(payload: AiGeneratePayload): Promise<void> {
     const fullDocument = isFullDocumentTemplate(skeleton, prompts)
 
     if (skeleton) {
+      stage = 'compose'
       try {
         const composed = await composeAllPrompts(fileParts, skeleton, prompts, metadata, fullDocument)
         usages.push(composed.usage)
@@ -135,21 +141,21 @@ export async function runAiGenerate(payload: AiGeneratePayload): Promise<void> {
         }
         pending = prompts.filter((p) => !composed.results.has(p.id))
         if (pending.length > 0) {
-          log.warn(
+          log().warn(
             { processDocumentId, missing: pending.map((p) => p.id) },
             'Compose call missing prompt results — falling back per prompt'
           )
         }
       } catch (error) {
-        const message = error instanceof Error ? error.message : String(error)
-        log.warn(
-          { processDocumentId, error: message },
+        log().warn(
+          { processDocumentId, stage, err: error },
           'Compose call failed — falling back to per-prompt generation'
         )
       }
     }
 
     for (const prompt of pending) {
+      stage = `generate-prompt ${prompt.id}`
       const instruction = buildPromptInstruction(prompt, skeleton, fullDocument)
       const content = buildGenerationContent(fileParts, metadata, skeleton, instruction)
       const { text, usage } = await callAI({
@@ -160,6 +166,7 @@ export async function runAiGenerate(payload: AiGeneratePayload): Promise<void> {
       results.push({ prompt_id: prompt.id, result_html: sanitizeGeneratedHtml(text) })
     }
 
+    stage = 'report-result'
     await reportAiGenerateResult(
       processDocumentId,
       'GENERATED',
@@ -169,15 +176,17 @@ export async function runAiGenerate(payload: AiGeneratePayload): Promise<void> {
     )
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error)
-    log.error({ processDocumentId, error: message }, 'ai-generate failed')
+    // `err` (não `error: message`): o serializer do pino grava stack, causa e
+    // os campos do erro da API (status, request id, corpo da resposta).
+    log().error(
+      { processDocumentId, stage, err: error },
+      `ai-generate FAILED at "${stage}" (processDocumentId ${processDocumentId}): ${message}`
+    )
 
     try {
       await reportAiGenerateResult(processDocumentId, 'FAILED', [], message, aggregateUsage(usages))
     } catch (reportError) {
-      log.error(
-        { processDocumentId, reportError: String(reportError) },
-        'Failed to report FAILED status'
-      )
+      log().error({ processDocumentId, err: reportError }, 'Failed to report FAILED status')
     }
 
     throw error

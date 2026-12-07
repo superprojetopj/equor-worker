@@ -26,7 +26,7 @@ Você receberá:
 
 - Arquivos de contexto (PDFs, textos, JSON) com informações relevantes do processo
 - Metadados estruturados na tag <metadata>
-- O ESQUELETO do documento na tag <document_skeleton>: versão simplificada em texto do documento completo, com marcadores [[{PROMPT_x}]] indicando o ponto exato onde cada trecho gerado será inserido
+- O ESQUELETO do documento na tag <document_skeleton>: versão simplificada em texto do documento completo, com marcadores [[{PROMPT_x}]] indicando o ponto exato onde cada trecho gerado será inserido (o marcador pode trazer a formatação do local após "|" — ver FORMATAÇÃO DO LOCAL DO MARCADOR)
 - A lista de prompts na tag <prompts>, cada um com seu id, sua instrução e opcionalmente o atributo "tamanho"
 
 ## COMO USAR O ESQUELETO
