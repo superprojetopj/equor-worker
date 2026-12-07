@@ -34,7 +34,7 @@ src/
 │   ├── ai-response.ts                # stripMarkdownFences / parsePromptResults
 │   ├── html-wrap.ts                  # wrapTinyMceHtml (full HTML doc for PDF rendering)
 │   ├── http.ts                       # fetchWithRetry
-│   ├── logger.ts                     # Pino multistream (stdout + LOG_FILE)
+│   ├── logger.ts                     # getLogger(name?): shared Pino (stdout + LOG_FILE + warn+ ERROR_LOG_FILE)
 │   └── shutdown.ts                   # dispatch / trackTask / waitForDrain / shutdownGuard
 ├── middleware/
 │   └── auth.middleware.ts            # verifyAuth (x-worker-key secret; TODO: OIDC JWT em prod)
@@ -149,6 +149,7 @@ Defined in `src/config/env.ts` with Zod. All required unless a default is listed
 | `PORT` | number | 3000 | Server port |
 | `NODE_ENV` | enum | development | Environment |
 | `LOG_FILE` | string | logs/equor-worker.log | Log file path |
+| `ERROR_LOG_FILE` | string | logs/equor-worker.error.log | Warnings and errors only (stack, cause, stage, context) |
 | `LOG_LEVEL` | string | info | Pino log level |
 | `BACKEND_URL` | url | — | PHP backend base URL |
 | `BACKEND_AI_GENERATE_PATH` | string | /worker/{processDocumentId}/ai-generate-task-data | Task data path |

@@ -5,6 +5,9 @@ const EnvSchema = z.object({
   NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
 
   LOG_FILE: z.string().default('logs/equor-worker.log'),
+  // Só warn/error, com stack, causa e contexto — o lugar para descobrir por que
+  // um job falhou sem garimpar o log de requisições.
+  ERROR_LOG_FILE: z.string().default('logs/equor-worker.error.log'),
   LOG_LEVEL: z.string().default('info'),
 
   BACKEND_URL: z.url(),

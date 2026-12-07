@@ -1,13 +1,13 @@
 import Fastify from 'fastify'
 import sensible from '@fastify/sensible'
-import { createLogger } from './lib/logger.js'
+import { getLogger } from './lib/logger.js'
 import { aiRoutes } from './routes/ai-generate.route.js'
 import { signRoutes } from './routes/signature.route.js'
 import { deleteContraktorRoutes } from './routes/delete-contraktor.route.js'
 import { recallMediaRoutes } from './routes/recall-media.route.js'
 
 export async function buildServer() {
-  const logger = createLogger()
+  const logger = getLogger()
 
   // Sem corte por tempo do lado do Node: as rotas de task seguram a conexão
   // pelo tempo do trabalho (uma transferência de vídeo passa de dez minutos), e
