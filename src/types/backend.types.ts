@@ -66,10 +66,26 @@ export interface ProcessoInfo {
   mediador?: Mediador | null
 }
 
+/** Reunião que gerou a ata (só em ata). Campos vazios vêm omitidos. */
+export interface ReuniaoInfo {
+  titulo?: string | null
+  plataforma?: string | null
+  /** YYYY-MM-DD */
+  data?: string | null
+  /** HH:mm */
+  hora_inicio?: string | null
+  duracao_minutos?: number | null
+  /** Quem entrou na reunião, inclusive quem não falou. */
+  presentes?: string[] | null
+  quem_falou?: string[] | null
+  [key: string]: unknown
+}
+
 export interface ProcessMetadata {
   processo?: ProcessoInfo
   contratantes?: Empresa[]
   contratadas?: Empresa[]
+  reuniao?: ReuniaoInfo | null
   [key: string]: unknown
 }
 

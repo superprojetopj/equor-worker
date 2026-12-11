@@ -87,10 +87,27 @@ const ProcessoSchema = z.looseObject({
   mediador: MediadorSchema.nullish(),
 })
 
+// Só em ata: a reunião que a gerou. O backend omite os campos vazios (e a
+// chave inteira fora de ata), por isso tudo é opcional. Fora do formato, a
+// chave é DESCARTADA (`.catch(null)` no MetadataSchema) em vez de reprovar o
+// payload inteiro: a ata sai mesmo assim, com a transcrição como reserva dos
+// presentes (ver QUEM PARTICIPOU em html-format.prompt.ts).
+const ReuniaoSchema = z.looseObject({
+  titulo: z.string().nullish(),
+  plataforma: z.string().nullish(),
+  data: z.string().nullish(),
+  hora_inicio: z.string().nullish(),
+  duracao_minutos: z.number().nullish(),
+  // Quem entrou na sala, inclusive quem não falou — a fonte dos presentes.
+  presentes: z.array(z.string()).nullish(),
+  quem_falou: z.array(z.string()).nullish(),
+})
+
 const MetadataSchema = z.looseObject({
   processo: ProcessoSchema.optional(),
   contratantes: z.array(EmpresaSchema).optional(),
   contratadas: z.array(EmpresaSchema).optional(),
+  reuniao: ReuniaoSchema.nullish().catch(null),
 })
 
 const ContextFileRefSchema = z.object({
