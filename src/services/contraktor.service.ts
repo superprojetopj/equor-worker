@@ -101,6 +101,11 @@ async function updateContraktorParty(
   return ContraktorAddPartyResponseSchema.parse(await response.json())
 }
 
+// Contraktor may return the CPF formatted (123.456.789-00); the backend sends digits only.
+function onlyDigits(value: string | null | undefined): string {
+  return (value ?? '').replace(/\D/g, '')
+}
+
 export async function addPartyToContraktor(
   payload: ContraktorAddPartyPayload
 ): Promise<ContraktorAddPartyResponse> {
@@ -111,7 +116,14 @@ export async function addPartyToContraktor(
     const existing = parties.find((p) => p.email === email)
 
     if (existing) {
-      if (existing.name === payload.party.name) {
+      // Parties are account-wide and outlive deleted contracts: a CPF corrected in Equor
+      // only reaches the next contract if the reused party is updated too.
+      const wantedDocument = onlyDigits(payload.party.document)
+      const sameName = existing.name === payload.party.name
+      // No CPF in the request: keep the one Contraktor already has instead of blanking it.
+      const sameDocument = !wantedDocument || onlyDigits(existing.document) === wantedDocument
+
+      if (sameName && sameDocument) {
         return { data: existing }
       }
       return updateContraktorParty(existing.id, payload)

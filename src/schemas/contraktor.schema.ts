@@ -7,6 +7,7 @@ const ContraktorPartyDataSchema = z.looseObject({
   id: z.number().int(),
   name: z.string(),
   email: z.string().nullish(),
+  document: z.string().nullish(),
 })
 
 export const ContraktorUploadFileResponseSchema = z.object({
